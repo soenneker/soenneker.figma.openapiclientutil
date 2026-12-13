@@ -20,9 +20,10 @@ public sealed class FigmaOpenApiClientUtil : IFigmaOpenApiClientUtil
 
     public FigmaOpenApiClientUtil(IFigmaOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<FigmaOpenApiClient>(async token =>
+        _client = new AsyncSingleton<FigmaOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IFigmaOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(),
                 httpClient: httpClient);
